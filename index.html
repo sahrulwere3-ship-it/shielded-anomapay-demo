@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shielded — Private Payments, Made Easy to Understand</title>
+<meta name="description" content="An interactive explainer and simulator showing what the public sees in a transparent payment vs a shielded AnomaPay-style payment on BNB Chain. Demo only — no real funds.">
+<style>
+:root{--bg:#0b0e14;--card:#141926;--card2:#1a2133;--txt:#eef1f8;--mut:#9aa6bf;--acc:#f0b90b;--grn:#2ebd85;--red:#f6465d;--blu:#4f8cff;--line:#26304a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55}
+a{color:var(--acc)} .wrap{max-width:1060px;margin:0 auto;padding:0 18px 70px}
+header{padding:52px 0 8px;text-align:center}
+.badge{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:600}
+h1{font-size:clamp(32px,6vw,54px);margin:16px 0 8px;line-height:1.1} h1 span{color:var(--acc)}
+.sub{color:var(--mut);max-width:720px;margin:0 auto;font-size:17px}
+.demo-note{background:#2a2103;border:1px solid var(--acc);border-radius:12px;padding:12px 16px;max-width:760px;margin:22px auto 0;font-size:14px}
+h2{margin:48px 0 6px;font-size:26px} .lead{color:var(--mut);margin:0 0 18px;max-width:780px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 10px;font-size:18px}.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tag.red{color:var(--red)}.tag.grn{color:var(--grn)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border:0}.row b{text-align:right;word-break:break-all}.hidden-v{color:var(--grn);font-weight:700}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:15px}
+button{background:var(--acc);color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;margin-top:16px}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button:active{transform:scale(.98)}
+.meter{height:14px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--acc),var(--grn));transition:width .6s}
+pre{background:#0d111c;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:13px}
+code{color:#ffd75e}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.step .n{font-size:26px;font-weight:800;color:var(--acc)}
+.step p{color:var(--mut);font-size:14px;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut)} .ok{color:var(--grn);font-weight:700}.no{color:var(--red);font-weight:700}
+.q{margin:14px 0}.q p{font-weight:600;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);color:var(--txt);border:1px solid var(--line);margin:6px 0;padding:11px 14px;font-weight:500}
+.opt.right{border-color:var(--grn);color:var(--grn)}.opt.wrong{border-color:var(--red);color:var(--red)}
+footer{margin-top:56px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--grn);color:#06281a;font-weight:700;padding:11px 20px;border-radius:99px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge">BNB Chain Privacy Hackathon · AnomaPay track · “Onchain Privacy Made Easy”</span>
+  <h1>Shielded<span>.</span></h1>
+  <p class="sub">An interactive explainer that shows — side by side — what the whole internet sees when you pay transparently, versus what it sees with a shielded, AnomaPay-style payment. Built for people who have never heard the words “zero-knowledge proof.”</p>
+  <div class="demo-note"><strong>Honest demo:</strong> this page is a simulator. It moves no real funds, connects no wallet, and sends nothing onchain. It teaches the real AnomaPay model (shielded pool, Pay Addresses, resources) and links to the official app and SDK for the real thing.</div>
+</header>
+
+<h2>1 · Try it: one payment, two worlds</h2>
+<p class="lead">Fill in a payment. The left card is what a block-explorer visitor sees for a normal transparent transfer. The right card is what they see once funds are inside a shielded pool and move between AnomaPay users: the pool total is public, but who owns what inside it is not.</p>
+<div class="card">
+  <div class="grid">
+    <div><label>Sender name (demo)</label><input id="sender" value="Alice — freelance designer"></div>
+    <div><label>Receiver name (demo)</label><input id="receiver" value="Budi — her landlord"></div>
+    <div><label>Amount</label><input id="amount" type="number" value="850" min="1"></div>
+    <div><label>Token / network</label>
+      <select id="token"><option>USDT on BNB Smart Chain</option><option>USDC on BNB Smart Chain</option><option>USDT on Ethereum</option><option>USDC on Base</option></select></div>
+  </div>
+  <label>What is this payment for? (memo)</label><input id="memo" value="Rent — December">
+  <button id="run">Simulate payment</button>
+  <button class="ghost" id="randomize">Random example</button>
+</div>
+<div class="grid" style="margin-top:16px">
+  <div class="card"><span class="tag red">Transparent transfer — public explorer view</span><h3>Everyone can see…</h3><div id="pubView"></div></div>
+  <div class="card"><span class="tag grn">Shielded transfer — public explorer view</span><h3>The public can see…</h3><div id="shieldView"></div></div>
+</div>
+<div class="card" style="margin-top:16px">
+  <h3>Privacy score for this payment</h3>
+  <div class="meter"><i id="meterFill"></i></div>
+  <p id="scoreText" style="color:var(--mut);margin:0"></p>
+</div>
+
+<h2>2 · Why this matters in real life</h2>
+<p class="lead">A public wallet address is like a bank account whose full statement is pinned to a noticeboard. Once someone knows your address, they can follow your salary, your rent, your savings and everyone you pay — forever.</p>
+<div class="steps">
+  <div class="step"><div class="n">Payroll</div><p>A company pays 40 staff in stablecoins. Transparently, every salary is public. Shielded, staff are paid privately; only each employee sees their own pay.</p></div>
+  <div class="step"><div class="n">Rent &amp; bills</div><p>Your landlord, your subscriptions, your medical bills — none of it needs to be a public record tied to your name.</p></div>
+  <div class="step"><div class="n">Merchants</div><p>A shop accepting crypto should not reveal its daily revenue and supplier payments to every competitor with a browser.</p></div>
+  <div class="step"><div class="n">Safety</div><p>A visible large balance makes people targets. Shielding balances removes the “rich wallet” label from your identity.</p></div>
+</div>
+
+<h2>3 · How AnomaPay actually works (plain words)</h2>
+<div class="steps">
+  <div class="step"><div class="n">1 · Shield</div><p>You deposit ERC-20 tokens (e.g. USDT on BNB Smart Chain) into the AnomaPay shielded pool. The deposit itself is a normal public transaction.</p></div>
+  <div class="step"><div class="n">2 · Pay Address</div><p>Instead of a wallet address, you share a <em>Pay Address</em> — one string encoding your public keys. Senders use it to encrypt a payment only you can open.</p></div>
+  <div class="step"><div class="n">3 · Resources</div><p>Inside the pool, your money exists as encrypted <em>resources</em> (like sealed envelopes). A transfer consumes old envelopes and creates new ones for the receiver.</p></div>
+  <div class="step"><div class="n">4 · Proof, not trust</div><p>A zero-knowledge proof convinces the onchain Anoma Protocol Adapter the transfer is valid — without revealing sender, receiver or amount. Gas can be paid in the token you send.</p></div>
+</div>
+<p class="lead" style="margin-top:16px">Unshielding (withdrawing back to a normal wallet) is again a public transaction. Privacy lives <em>inside</em> the pool — which is why the deposit/withdrawal edges deserve care, something this simulator’s score reflects.</p>
+
+<h2>4 · Generate a demo Pay Address</h2>
+<p class="lead">In the real SDK, <code>createUserKeyring()</code> + <code>encodePayAddress()</code> produce a 180-character Base64URL Pay Address from your keys, locally in your browser. Below is a <strong>mock</strong> with the same shape, generated locally with the Web Crypto API — it controls nothing and must never receive funds.</p>
+<div class="card">
+  <button id="genAddr" style="margin-top:0">Generate demo Pay Address</button>
+  <button class="ghost" id="copyAddr">Copy</button>
+  <p class="mono" id="addrOut" style="margin:14px 0 0">— not generated yet —</p>
+  <p style="color:var(--mut);font-size:13px;margin:8px 0 0" id="addrMeta"></p>
+</div>
+
+<h2>5 · Selective disclosure: private ≠ secret from everyone</h2>
+<p class="lead">Privacy you control means you can still prove things when you choose — to an accountant, an auditor, or a counterparty — without publishing your history to the world. Toggle what you would share for the simulated payment above:</p>
+<div class="card" id="disclose"></div>
+
+<h2>6 · For builders: the real integration path</h2>
+<p class="lead">AnomaPay is not just an app — the official TypeScript SDK lets any web app add shielded payments. This is the documented quick-start shape (from docs.anoma.net), shown for learning; running it for real moves real mainnet assets, so it is intentionally <em>not</em> executed on this page.</p>
+<pre><code>npm install @anomaorg/anoma-app-sdk
+
+import {
+  initWasm,
+  createUserKeyring,
+  extractUserPublicKeys,
+  encodePayAddress,
+  isValidPayAddress,
+} from "@anomaorg/anoma-app-sdk";
+
+await initWasm();                       // Rust crypto, compiled to WebAssembly
+const keyring = createUserKeyring();    // 4 key pairs, generated locally
+const payAddress = encodePayAddress(    // shareable string others pay to
+  extractUserPublicKeys(keyring)
+);
+isValidPayAddress(payAddress);          // validate before sending
+
+// Backend clients from the same SDK handle proving + submission:
+// TransferBackendClient · IndexerClient · EnvioClient · FeedbackClient
+// Resources are fetched encrypted from the Indexer and decrypted
+// locally — the server never sees your balances.</code></pre>
+<div class="card">
+  <table>
+    <tr><th>Fact</th><th>Verified from official sources</th></tr>
+    <tr><td>What AnomaPay is</td><td>A privacy-preserving payments network on the Anoma Distributed Operating System; shielded transfers of ERC-20 tokens on EVM chains, powered by the Anoma Resource Machine.</td></tr>
+    <tr><td>Live networks (docs)</td><td>Ethereum Mainnet, <strong>BNB Smart Chain</strong>, Arbitrum, Monad, Stable — app at <a href="https://anomapay.app/" rel="noopener">anomapay.app</a></td></tr>
+    <tr><td>Tokens (docs)</td><td>USDC, USDT, USDT0, ETH, XAUm, MON, STABLE, WBTC, XAN</td></tr>
+    <tr><td>SDK</td><td><code>@anomaorg/anoma-app-sdk</code> — keyrings, Pay Addresses, resources, transfer orchestration, typed backend clients; Node ≥ 22.</td></tr>
+    <tr><td>Gas</td><td>Gas abstraction: pay gas in the token you are sending, as part of the payment.</td></tr>
+  </table>
+</div>
+
+<h2>7 · 60-second privacy quiz</h2>
+<div class="card" id="quiz"></div>
+<p id="quizScore" style="font-weight:700"></p>
+
+<footer>
+  <p><strong>Sources (official):</strong>
+  <a href="https://docs.anoma.net/anoma-pay-introduction" rel="noopener">AnomaPay introduction</a> ·
+  <a href="https://docs.anoma.net/getting-started" rel="noopener">SDK getting started</a> ·
+  <a href="https://docs.anoma.net/sdk-overview" rel="noopener">SDK overview</a> ·
+  <a href="https://www.bnbchain.org/en/blog/introducing-the-bnb-chain-privacy-hackathon-with-65-000-in-base-prizes" rel="noopener">BNB Chain Privacy Hackathon announcement</a></p>
+  <p>Shielded is an educational simulator built for the AnomaPay track (“Onchain Privacy Made Easy”). It is not affiliated with Anoma or BNB Chain, holds no funds, and is not financial advice. Names and amounts on this page are fictional demo data generated in your browser.</p>
+</footer>
+</div>
+<div id="toast">Copied</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fakeAddr(){const h="0123456789abcdef";let s="0x";for(let i=0;i<40;i++)s+=h[Math.floor(Math.random()*16)];return s}
+function fakeHash(){const h="0123456789abcdef";let s="0x";for(let i=0;i<64;i++)s+=h[Math.floor(Math.random()*16)];return s}
+const row=(k,v)=>`<div class="row"><span>${k}</span><b>${v}</b></div>`;
+const hid=v=>`<span class="hidden-v">🔒 ${v}</span>`;
+let lastPayment=null;
+function simulate(){
+  const sender=$("sender").value.trim()||"Sender", receiver=$("receiver").value.trim()||"Receiver";
+  const amount=Number($("amount").value)||0, token=$("token").value, memo=$("memo").value.trim();
+  const aFrom=fakeAddr(), aTo=fakeAddr(), tx=fakeHash();
+  lastPayment={sender,receiver,amount,token,memo};
+  $("pubView").innerHTML=
+    row("From",esc(sender)+"<br><span class='mono'>"+aFrom+"</span>")+
+    row("To",esc(receiver)+"<br><span class='mono'>"+aTo+"</span>")+
+    row("Amount",amount.toLocaleString()+" "+esc(token.split(" on ")[0]))+
+    row("Memo / context",esc(memo||"—"))+
+    row("Sender's remaining balance","visible to anyone")+
+    row("Sender's full history","visible to anyone, forever")+
+    row("Tx hash","<span class='mono'>"+tx+"</span>");
+  $("shieldView").innerHTML=
+    row("From",hid("hidden inside shielded pool"))+
+    row("To",hid("hidden — paid via Pay Address"))+
+    row("Amount",hid("hidden"))+
+    row("Memo / context",hid("only sender & receiver"))+
+    row("Sender's remaining balance",hid("private"))+
+    row("Sender's full history",hid("private"))+
+    row("What IS public","pool total + a valid ZK proof");
+  const score=88;
+  $("meterFill").style.width=score+"%";
+  $("scoreText").textContent=`Shielded score ${score}/100 for the transfer itself. Not 100: the deposit into and withdrawal out of the pool are public transactions, so timing/amount correlation at the edges is the part users must still think about. A transparent transfer scores ~5/100 — everything above is public.`;
+  renderDisclose();
+}
+const examples=[
+ ["Alice — freelance designer","Budi — her landlord",850,"Rent — December"],
+ ["PT Maju Bersama (payroll)","Sari — staff engineer",2400,"Monthly salary"],
+ ["Dewi — online shop owner","Supplier packaging",430,"Invoice #1042"],
+ ["Rudi","Clinic — family checkup",175,"Medical bill"],
+ ["Anonymous donor","Relief fund wallet",5000,"Flood relief donation"]];
+$("randomize").onclick=()=>{const e=examples[Math.floor(Math.random()*examples.length)];
+  $("sender").value=e[0];$("receiver").value=e[1];$("amount").value=e[2];$("memo").value=e[3];simulate()};
+$("run").onclick=simulate;
+
+$("genAddr").onclick=()=>{
+  const bytes=new Uint8Array(135);crypto.getRandomValues(bytes);
+  let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));
+  const addr=btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  $("addrOut").textContent=addr;
+  $("addrMeta").textContent=`${addr.length} characters · Base64URL shape like a real Pay Address · MOCK ONLY — generated from random bytes, controls no keys, never send funds to it.`;
+};
+$("copyAddr").onclick=async()=>{const t=$("addrOut").textContent;if(t.startsWith("—"))return;
+  try{await navigator.clipboard.writeText(t);const el=$("toast");el.style.display="block";setTimeout(()=>el.style.display="none",1400)}catch(e){}};
+
+const discloseItems=[
+ ["amount","Reveal the amount","e.g. prove to your accountant what you paid"],
+ ["counterparty","Reveal the counterparty","e.g. show an auditor who received it"],
+ ["memo","Reveal the memo / purpose","e.g. attach the invoice reference"],
+ ["history","Reveal full history","almost never necessary — that is the point"]];
+function renderDisclose(){
+  $("disclose").innerHTML=discloseItems.map(([k,label,hint])=>`
+    <label style="display:flex;gap:10px;align-items:flex-start;color:var(--txt);font-size:15px;margin:10px 0">
+      <input type="checkbox" data-k="${k}" style="width:auto;margin-top:4px">
+      <span><strong>${label}</strong><br><span style="color:var(--mut);font-size:13px">${hint}</span></span>
+    </label>`).join("")+
+    `<p id="discloseOut" style="color:var(--mut)"></p>`;
+  document.querySelectorAll("#disclose input").forEach(cb=>cb.onchange=()=>{
+    const on=[...document.querySelectorAll("#disclose input:checked")].map(x=>x.dataset.k);
+    const p=lastPayment||{};
+    $("discloseOut").textContent=on.length===0
+      ?"Nothing shared. The payment stays fully private."
+      :`You would share only: ${on.join(", ")}${on.includes("amount")?` (${p.amount} ${String(p.token||"").split(" on ")[0]})`:""} — everything else stays shielded. That choice is yours, not the public's.`;
+  });
+}
+
+const quiz=[
+ ["On a public chain, who can see your balance if they know your wallet address?",
+  ["Only you","Anyone with an internet connection","Only the exchange"],1],
+ ["Inside the AnomaPay shielded pool, what does the public see?",
+  ["Every payment and amount","The pool total and valid proofs — not who owns what","Nothing at all, not even the pool"],1],
+ ["What do you share so someone can pay you privately?",
+  ["Your seed phrase","Your private key","Your Pay Address"],2],
+ ["Which parts of a shielded payment are still public?",
+  ["Deposit into and withdrawal out of the pool","The memo","The receiver's balance"],0]];
+let answered=0,correct=0;
+$("quiz").innerHTML=quiz.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${
+  q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join("")}</div>`).join("");
+document.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+  const qi=+btn.dataset.q, oi=+btn.dataset.o;
+  if(btn.parentElement.dataset.done)return; btn.parentElement.dataset.done=1; answered++;
+  const right=quiz[qi][2];
+  btn.parentElement.querySelectorAll(".opt").forEach(b=>{
+    if(+b.dataset.o===right)b.classList.add("right"); else if(b===btn)b.classList.add("wrong");});
+  if(oi===right)correct++;
+  if(answered===quiz.length)$("quizScore").textContent=
+    `Score: ${correct}/${quiz.length}. ${correct===quiz.length?"You understand shielded payments better than most wallet users.":"Scroll back to section 3 — it takes one minute."}`;
+});
+simulate();
+</script>
+</body>
+</html>
